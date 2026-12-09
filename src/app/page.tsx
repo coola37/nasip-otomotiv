@@ -1,69 +1,97 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import { pageMetadata, faqJsonLd } from "@/lib/seo";
+import { categories } from "@/data/categories";
+import { homeFaqs } from "@/data/faq";
+import { JsonLd } from "@/components/seo/JsonLd";
+import Hero from "@/components/home/Hero";
+import BrandCards from "@/components/home/BrandCards";
+import HowItWorks from "@/components/home/HowItWorks";
+import WhyUs from "@/components/home/WhyUs";
+import LocationBand from "@/components/home/LocationBand";
+import CtaBand from "@/components/home/CtaBand";
+import CategoryCard from "@/components/category/CategoryCard";
+import FaqAccordion from "@/components/faq/FaqAccordion";
+import SectionHeading from "@/components/ui/SectionHeading";
 
-export default function Home() {
+export const metadata: Metadata = pageMetadata({
+  title: "Bursa Renault ve Dacia Yedek Parça | Nasip Otomotiv",
+  description:
+    "Bursa Osmangazi'de Renault ve Dacia yedek parça: alt takım, motor, fren, filtre ve daha fazlası. Şasi numarasıyla doğru parça eşleştirmesi, WhatsApp'ta hızlı fiyat. Pzt–Cmt 09:00–19:00.",
+  path: "/",
+  keywords: [
+    "bursa renault dacia yedek parça",
+    "bursa renault yedek parça",
+    "bursa dacia yedek parça",
+    "osmangazi oto yedek parça",
+  ],
+});
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Hero />
+
+      {/* Brand cards */}
+      <section aria-labelledby="markalar-baslik" className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+        <SectionHeading
+          eyebrow="Markalar"
+          title="İki markaya odaklanmış yedek parça uzmanlığı"
+          subtitle="Renault ve Dacia'nın tüm nesilleri için parça tedarik ediyoruz — otomobilden ticari araca."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+        <div className="mt-10">
+          <BrandCards />
+        </div>
+      </section>
+
+      {/* Elimizde şunlar var */}
+      <section aria-labelledby="kategoriler-baslik" className="bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="Elimizde şunlar var"
+              title="Parça kategorileri"
+              subtitle="Alt takım ve motor/kaput içi parçalar odak noktamız. Kategorinin içine girin, aradığınızı Parça Sor formuna tek tıkla taşıyın."
+            />
+            <Link
+              href="/kategoriler"
+              className="inline-flex items-center gap-1.5 font-bold text-navy hover:underline"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Tüm kategoriler
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.slice(0, 9).map((c) => (
+              <CategoryCard key={c.slug} category={c} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <HowItWorks />
+      <WhyUs />
+
+      {/* FAQ preview */}
+      <section aria-labelledby="sss-onizleme" className="bg-surface">
+        <div className="mx-auto max-w-4xl px-4 py-16 md:py-20">
+          <SectionHeading eyebrow="Sık sorulanlar" title="Merak edilenler" center />
+          <div className="mt-10">
+            <FaqAccordion items={homeFaqs} />
+            <JsonLd data={faqJsonLd(homeFaqs)} />
+          </div>
+          <p className="mt-6 text-center">
+            <Link href="/sss" className="font-bold text-navy hover:underline">
+              Tüm soruları gör →
+            </Link>
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <LocationBand />
+      <CtaBand />
+    </>
   );
 }

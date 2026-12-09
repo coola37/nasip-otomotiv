@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nasip Otomotiv — Web Sitesi (Faz 1 Prototip)
 
-## Getting Started
+Bursa Osmangazi'de **Renault ve Dacia yedek parça** satan Nasip Otomotiv için SEO odaklı, statik vitrin sitesi.
 
-First, run the development server:
+Referans doküman: [`nasip-otomotiv-proje-plani.md`](./nasip-otomotiv-proje-plani.md)
+
+## Teknoloji
+
+- **Next.js 16** (App Router, TAM statik üretim) + **TypeScript (strict)**
+- **Tailwind CSS v4** (token'lar `src/app/globals.css` içinde `@theme`)
+- react-hook-form + zod (yalnızca istemci tarafı doğrulama)
+- lucide-react + resmî marka SVG'leri (`public/brands/`)
+- Çerezsiz analitik: Vercel Analytics (`whatsapp_click` olayı ölçülür)
+- Vitest birim testleri
+
+## Komutlar
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev        # geliştirme (http://localhost:3000)
+npm run build      # üretim derlemesi (tüm sayfalar statik)
+npm start          # derlenmiş siteyi çalıştır
+npm test           # birim testleri (whatsapp mesajı, çalışma saatleri, form şeması)
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Mimari kurallar (plan §14)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Firma bilgileri (NAP, WhatsApp, saatler, koordinat) **yalnızca** `src/config/site.ts`.
+- İçerik `src/data/` altında: `categories.ts`, `vehicles.ts`, `brands.ts`, `faq.ts`.
+- İş mantığı `src/lib/` içinde ve UI'dan bağımsız + testli (`whatsapp.ts`, `hours.ts`, `partRequestSchema.ts`).
+- Form verisi hiçbir sunucuya gitmez; yalnızca `wa.me` mesajına dönüştürülür.
+- Açık/kapalı rozeti **Europe/Istanbul** saatine göre, hidrasyon hatası olmadan (`useSyncExternalStore`) hesaplanır.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Görseller
 
-## Learn More
+- `public/brands/renault.svg`, `dacia.svg` — Wikimedia Commons (kurumsal logolar, marka sorumluluk reddi footer'da).
+- Firma logosu henüz yok: header/footer'daki "N" amblemi geçicidir (§15, madde 2).
+- Favicon: `src/app/icon.svg`.
 
-To learn more about Next.js, take a look at the following resources:
+## Yayın öncesi yapılacaklar (plan §15–16)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. `.env.example` dosyasını `.env.production` olarak kopyala; gerçek domaini yaz (`NEXT_PUBLIC_SITE_URL`). Build bu değeri canonical/sitemap/JSON-LD'ye gömer.
+2. **Şasi koordinat teyidi:** `src/config/site.ts` → `geo` değeri OSM geocoding ile yaklaşık bulundu; Google Maps'ten nokta teyit edilmeli.
+3. Kategori listesi, model listesi, SSS cevapları ve "Neden biz" iddiaları işletme sahibiyle doğrulanmalı.
+4. Google İşletme Profili: NAP alanları `site.ts` ile birebir aynı girilmeli; profil linki `social.sameAs`'a eklenmeli.
+5. `www` ↔ kök alan adı yönlendirmesi Vercel/domain panelinden tek yöne sabitlenmeli.
+6. Yayın sonrası: Search Console'a `sitemap.xml` gönder, Rich Results Test + Lighthouse koş (hedef: Perf ≥ 90, A11y ≥ 95, SEO ≥ 95).
+7. Gerçek iPhone/Android'de form → WhatsApp akışını test et.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Bilinen bilinçli tercihler
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ürün/fiyat/stok, sepet, panel yok (plan gereği).
+- OG görseli `next/og` ile build'de üretilir (kaynak: `src/app/opengraph-image.tsx`).
+- `/parca-sor` formu istemcide hidrat olur (doğası gereği interaktiftir); fallback iskelet CLS'i sınırlar.
